@@ -1,0 +1,38 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{parskip}
+\pagenumbering{gobble}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Project Check-In}}\\
+\textbf{Synthetic ER Triage Prediction Dashboard}
+\end{center}
+
+\textbf{Group Members:} \texttt{[Add all group member names here]}
+
+\textbf{Overall Status:} We estimate the project is about \textbf{75\% complete}. The core ML pipeline, evaluation, and a working Streamlit interface are implemented; the remaining work is mainly final analysis, polish, and packaging.
+
+\begin{minipage}[t]{0.62\textwidth}
+\textbf{Accomplished so far:} Our original proposal relied on a dataset that we could not access in time; although training certificates were submitted, access is still under review. We therefore switched to a public \textbf{synthetic medical triage} dataset and narrowed the task to \textbf{4-class ER triage level prediction}. We built a full offline pipeline in NumPy/Pandas: data loading, feature engineering, stratified train/validation/test splits, normalization, saved artifacts, and three trained models (softmax, two-layer MLP, and NumPy random forest). GitHub code/notebook URL: \texttt{[insert repository or notebook URL]}.
+
+\textbf{Offline/online experiments so far:} Offline, we completed EDA and benchmarked all three models on the 18{,}000-row dataset. The data showed clinically sensible trends: lower oxygen saturation, higher pain, higher heart rate, older age, and ambulance arrival correlate with higher urgency. On the held-out test set, softmax reached \textbf{94.56\% accuracy / 0.937 macro-F1}, the MLP reached \textbf{94.78\% accuracy / 0.940 macro-F1}, and the random forest reached \textbf{93.64\% accuracy / 0.925 macro-F1}. Online, we connected the saved models to Streamlit for interactive predictions without retraining.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\textwidth}
+\centering
+\includegraphics[width=\linewidth]{PAML.png}\\
+{\scriptsize Current dashboard/Streamlit prototype screenshot for the demo.}
+\end{minipage}
+
+\textbf{Website development so far and how to run it:} We have a working Streamlit prototype with patient inputs, model selection, and prediction display for demo use. To run the project: create a virtual environment, install \texttt{requirements.txt}, run \texttt{python scripts/train\_models.py}, and then launch \texttt{streamlit run streamlit\_app.py}. The current site already demonstrates end-to-end deployment from offline training to interactive inference.
+
+\textbf{How the scope and goals changed:} The original proposal assumed access to a more ambitious dataset and a broader prediction scope. Since that dataset was not approved in time, we changed to a synthetic triage benchmark that we could access and reproduce immediately. This reduced project risk, kept us within course constraints, and shifted the focus from dataset acquisition to building a clean end-to-end ML system with transparent evaluation and deployment.
+
+\textbf{What remains and our path to finish:} The remaining 25\% is the refinement stage. We still need to (1) polish the Streamlit interface and explain outputs/limitations more clearly, (2) complete final error analysis on harder triage cases, (3) clean up the GitHub repository and final documentation, and (4) package the final report/demo assets. Our plan is to freeze the current pipeline as the baseline, run one last targeted analysis pass, improve presentation quality, and then submit.
+
+\end{document}

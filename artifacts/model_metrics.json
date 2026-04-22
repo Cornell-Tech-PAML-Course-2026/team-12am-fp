@@ -1,0 +1,148 @@
+{
+  "deploy_model": "softmax",
+  "metrics": {
+    "softmax": {
+      "name": "softmax_regression",
+      "val_macro_f1": 0.9362489899721005,
+      "test_accuracy": 0.9455555555555556,
+      "macro_precision": 0.9456972628027989,
+      "macro_recall": 0.9293886963707885,
+      "macro_f1": 0.9372468639596874,
+      "per_class_f1": [
+        0.9686723023371459,
+        0.9006849315068494,
+        0.9313543599257885,
+        0.9482758620689655
+      ],
+      "confusion_matrix": [
+        [
+          1948,
+          37,
+          0,
+          0
+        ],
+        [
+          85,
+          789,
+          23,
+          0
+        ],
+        [
+          4,
+          29,
+          502,
+          5
+        ],
+        [
+          0,
+          0,
+          13,
+          165
+        ]
+      ]
+    },
+    "mlp": {
+      "name": "mlp_relu_softmax",
+      "val_macro_f1": 0.9348343396689502,
+      "test_accuracy": 0.9477777777777778,
+      "macro_precision": 0.9472942968792699,
+      "macro_recall": 0.9329598884649034,
+      "macro_f1": 0.9398729668201475,
+      "per_class_f1": [
+        0.9701343952215032,
+        0.9047347404449516,
+        0.9333333333333333,
+        0.9512893982808023
+      ],
+      "confusion_matrix": [
+        [
+          1949,
+          36,
+          0,
+          0
+        ],
+        [
+          80,
+          793,
+          24,
+          0
+        ],
+        [
+          4,
+          27,
+          504,
+          5
+        ],
+        [
+          0,
+          0,
+          12,
+          166
+        ]
+      ]
+    },
+    "forest": {
+      "name": "random_forest_numpy",
+      "val_macro_f1": 0.9272641627457245,
+      "test_accuracy": 0.9363888888888889,
+      "macro_precision": 0.9361355564211579,
+      "macro_recall": 0.9148751374392449,
+      "macro_f1": 0.9248952887491888,
+      "per_class_f1": [
+        0.9640216855593889,
+        0.8826945412311267,
+        0.9187675070028011,
+        0.9340974212034385
+      ],
+      "confusion_matrix": [
+        [
+          1956,
+          29,
+          0,
+          0
+        ],
+        [
+          113,
+          760,
+          24,
+          0
+        ],
+        [
+          4,
+          36,
+          492,
+          8
+        ],
+        [
+          0,
+          0,
+          15,
+          163
+        ]
+      ]
+    }
+  },
+  "num_classes": 4,
+  "feature_count": 18,
+  "feature_names": [
+    "age",
+    "heart_rate",
+    "systolic_blood_pressure",
+    "oxygen_saturation",
+    "body_temperature",
+    "pain_level",
+    "chronic_disease_count",
+    "previous_er_visits",
+    "arrival_walk_in",
+    "arrival_ambulance",
+    "arrival_wheelchair",
+    "abnormal_bp",
+    "tachycardia",
+    "hypoxia",
+    "fever",
+    "high_pain",
+    "elderly",
+    "risk_flag_count"
+  ],
+  "data_csv": "/Users/shreyverma/heyshrey/Spring 2026/PAML/Final Proj/synthetic_medical_triage.csv"
+}
