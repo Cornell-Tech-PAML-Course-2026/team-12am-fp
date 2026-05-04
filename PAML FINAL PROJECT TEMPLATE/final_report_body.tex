@@ -1,0 +1,166 @@
+\begin{abstract}
+Emergency room (ER) triage quality directly affects patient safety and throughput, yet high-volume settings make consistent prioritization difficult. We address this problem by predicting four triage urgency levels from structured intake information. Our research question is whether NumPy-only models implemented from scratch can achieve strong multi-class triage performance while remaining transparent enough for instructional deployment.
+
+We trained and compared three methods: multinomial logistic regression (softmax), a two-layer multilayer perceptron (MLP), and a random forest implemented with NumPy-based CART trees. We evaluated models with test accuracy, macro precision, macro recall, macro-F1, per-class F1, and confusion matrices. Using an 18,000-row synthetic triage dataset, the MLP achieved the best test macro-F1 (0.9399) and accuracy (0.9478), while softmax was selected for deployment because it had the highest validation macro-F1 (0.9362), which was the project selection criterion.
+
+Our Streamlit application connects front-end patient inputs to backend feature engineering, scaling, and model inference, then returns predicted triage level and class probabilities. The project contributes a complete, reproducible, course-compliant pipeline that demonstrates how interpretable and lightweight machine learning can support triage decision-support prototyping and education.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Emergency triage, multiclass classification, softmax regression, multilayer perceptron, random forest, Streamlit deployment
+\end{IEEEkeywords}
+
+\section{Introduction}
+Emergency departments are time-constrained environments where under-triage can delay care escalation and over-triage can strain limited resources. A machine learning application that predicts triage level at intake can help teams standardize initial risk assessment and improve operational consistency.
+
+Prior studies have shown that machine learning can outperform traditional triage scoring in several emergency prediction tasks, including hospitalization and critical outcome prediction \cite{raita2019triage,xie2022benchmark}. However, many published pipelines use complex tooling, site-specific data engineering, or model stacks that are difficult for students to reproduce. Our project focuses on a practical gap: an end-to-end, transparent implementation that follows strict course constraints (no high-level model training libraries) while still producing strong results.
+
+We formulate the task as four-class supervised classification of triage urgency from demographics, vitals, utilization signals, and arrival mode. We compare three model families: softmax regression, MLP, and random forest, each implemented in this repository with NumPy-based training/inference logic.
+
+The machine learning pipeline includes data exploration, feature engineering, stratified splitting, standardization, hyperparameter tuning on a validation set, held-out test evaluation, and deployment in a Streamlit app. The target user population is instructional and prototyping users (students, teaching staff, and healthcare informatics learners), not real-time clinical use.
+
+Broader impact is twofold. First, the project demonstrates technically sound, reproducible triage modeling practices. Second, it reinforces responsible deployment: model outputs should be used as decision support rather than replacing clinician judgment.
+
+\section{Background}
+Research on emergency triage prediction has progressed from single-site retrospective analyses to larger benchmark comparisons. Raita et al.\ showed machine learning models can improve discrimination for emergency outcomes compared with conventional triage approaches \cite{raita2019triage}. Xie et al.\ benchmarked multiple models on MIMIC-IV-ED tasks and reported strong performance for structured machine learning methods on hospitalization and critical outcome prediction \cite{xie2022benchmark}.
+
+The field includes recurring disputes around interpretability versus predictive power, external validity across institutions, and whether high-performing methods depend on variables unavailable at true triage time \cite{liu2021triage,yun2021xgboost}. These disputes motivate methods that are both transparent and reproducible.
+
+Our approach differs from prior benchmark work in scope and implementation. We use a synthetic but realistic triage dataset and implement all training methods from scratch under course rules. We intentionally compare linear and nonlinear methods to examine trade-offs between interpretability, performance, and deployment simplicity. Compared with prior work, we do not claim state-of-the-art clinical accuracy; instead, we emphasize methodological rigor, reproducibility, and an operationally coherent deployment artifact.
+
+\section{End-to-End ML Pipeline}
+\subsection{Offline Model Training and Evaluation}
+
+\subsubsection{Data Collection, Exploration, and Processing}
+We use \texttt{synthetic\_medical\_triage.csv}, a structured tabular dataset for ER triage prediction. The data include numerical variables (age, heart rate, systolic blood pressure, oxygen saturation, body temperature, pain level, chronic disease count, previous ER visits), one categorical variable (arrival mode), and one integer label (\texttt{triage\_level} with classes 0--3). The dataset contains 18,000 rows and 10 raw columns, with zero missing values and zero duplicate rows.
+
+The data source is a public synthetic triage dataset distributed via a Kaggle-style benchmark workflow and bundled in the repository. The release year is currently listed as \textbf{[TODO: Add dataset year or N/A]}. Ground-truth labels are provided directly as \texttt{triage\_level}; no manual annotation was required.
+
+Data were used to train and evaluate multiclass classifiers and to power an interactive Streamlit inference interface. Exploratory analysis (in \texttt{notebooks/offline\_eda.ipynb}) included class distribution checks, vital sign distribution plots, and relationship analyses between physiological indicators and triage level. Findings supported the expected clinical pattern that higher-risk physiological profiles align with higher urgency classes.
+
+Preprocessing steps were: one-hot encoding of \texttt{arrival\_mode}; engineered clinical flags (\texttt{abnormal\_bp}, \texttt{tachycardia}, \texttt{hypoxia}, \texttt{fever}, \texttt{high\_pain}, \texttt{elderly}); and aggregated \texttt{risk\_flag\_count}. Features were standardized using train-split mean and standard deviation, then the same scaler was applied to validation/test data and online inference. These steps improve optimization stability for gradient-based models and preserve train/inference consistency.
+
+\subsubsection{Methods and Model Training}
+The task is multiclass classification: for feature vector $\mathbf{x}\in\mathbb{R}^d$, predict class $y\in\{0,1,2,3\}$.
+
+\textbf{Method 1: Softmax Regression.}
+We model class probabilities with
+\begin{equation}
+P(y=k\mid\mathbf{x}) = \frac{\exp(\mathbf{w}_k^\top \tilde{\mathbf{x}})}{\sum_{j=1}^K \exp(\mathbf{w}_j^\top \tilde{\mathbf{x}})},
+\end{equation}
+where $\tilde{\mathbf{x}}$ includes a bias term. We optimize cross-entropy with L2 regularization:
+\begin{equation}
+\mathcal{L} = -\frac{1}{N}\sum_{i=1}^N\sum_{k=1}^K y_{ik}\log\hat{p}_{ik}
++ \frac{\lambda}{2N}\sum_k\lVert \mathbf{w}_k\rVert_2^2.
+\end{equation}
+
+\textbf{Method 2: Two-layer MLP.}
+The hidden layer uses ReLU, followed by softmax output:
+\begin{equation}
+\mathbf{h}=\mathrm{ReLU}(\mathbf{x}W^{(1)}+b^{(1)}),\quad
+\hat{\mathbf{p}}=\mathrm{softmax}(\mathbf{h}W^{(2)}+b^{(2)}).
+\end{equation}
+Training uses mini-batch gradient descent and backpropagation with L2 and dropout.
+
+\textbf{Method 3: Random Forest (NumPy).}
+We implemented bagging over CART trees with Gini impurity splitting to provide a nonlinear tree baseline under the same implementation constraints.
+
+All models were trained with a stratified 64\%/16\%/20\% train/validation/test split and fixed seed for reproducibility. Hyperparameters were tuned on validation performance. Inputs are 18 engineered features; outputs are class-probability vectors and predicted triage class.
+
+\subsubsection{Model Evaluation}
+We report at least three evaluation metrics with equations:
+\begin{equation}
+\mathrm{Accuracy}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[\hat{y}_i=y_i]
+\end{equation}
+\begin{equation}
+P_k=\frac{TP_k}{TP_k+FP_k},\quad R_k=\frac{TP_k}{TP_k+FN_k},\quad
+F1_k=\frac{2P_kR_k}{P_k+R_k}
+\end{equation}
+\begin{equation}
+\mathrm{Macro\text{-}F1}=\frac{1}{K}\sum_{k=1}^{K}F1_k.
+\end{equation}
+
+We additionally report macro precision, macro recall, per-class F1, and confusion matrices. These metrics are standard for imbalanced multiclass settings because they capture both aggregate performance and minority-class behavior \cite{sokolova2009systematic}.
+
+To avoid overfitting, we used L2 regularization, early stopping, and dropout (MLP). Underfitting and overfitting were monitored by comparing train and validation trajectories during tuning.
+
+\subsubsection{Results}
+Table \ref{tab:results} summarizes held-out test results across all three methods. The MLP achieved the best test macro-F1 and accuracy, while softmax achieved the highest validation macro-F1 and was therefore selected as the deployed model by our predefined selection rule.
+
+\begin{table}[t]
+\caption{Model performance comparison on the test set}
+\label{tab:results}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & Macro Prec. & Macro Rec. & Macro-F1 \\
+\midrule
+Softmax & 0.9456 & 0.9457 & 0.9294 & 0.9372 \\
+MLP & \textbf{0.9478} & \textbf{0.9473} & \textbf{0.9330} & \textbf{0.9399} \\
+Random Forest & 0.9364 & 0.9361 & 0.9149 & 0.9249 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The best and worst performers across key metrics were:
+\begin{itemize}
+\item Accuracy: best MLP (0.9478), worst Random Forest (0.9364)
+\item Macro-F1: best MLP (0.9399), worst Random Forest (0.9249)
+\item Macro Recall: best MLP (0.9330), worst Random Forest (0.9149)
+\end{itemize}
+
+Class-distribution analysis showed mild-to-strong imbalance (class counts: 9924, 4484, 2701, 891), making macro metrics important for fair evaluation.
+
+\subsubsection{Model Deployment and Front-End Application Using Streamlit}
+The deployed model is chosen using highest validation macro-F1 among softmax, MLP, and random forest. This rule selected softmax (0.9362) over MLP (0.9348) and random forest (0.9273), prioritizing model selection on unseen validation data before final test inspection.
+
+The target user population includes students, course staff, and health informatics learners who need an interpretable triage prediction prototype. The application is beneficial to this population by demonstrating complete model lifecycle integration: structured input collection, consistent preprocessing, prediction, and metric-aware model comparison.
+
+UI layout is single-page with sidebars and two main columns. Inputs include age, heart rate, systolic blood pressure, oxygen saturation, temperature, pain score, chronic disease count, prior ER visits, and arrival mode. Outputs include predicted triage class, severity label, and class-probability bar chart. The frontend triggers backend inference via \texttt{predict\_proba\_row} in \texttt{src/inference.py}, loading saved artifacts (\texttt{scaler.npz}, \texttt{softmax.npz}, \texttt{mlp.npz}, \texttt{random\_forest.json}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{../PAML.png}
+\caption{Streamlit application interface for synthetic ER triage prediction, showing patient input controls and model output panel.}
+\label{fig:streamlit_ui}
+\end{figure}
+
+\section{Conclusion}
+This project built a complete end-to-end machine learning pipeline for synthetic ER triage level prediction under strict course constraints. We implemented three NumPy-based models, compared them with reproducible splits and multiple metrics, and deployed the selected model through Streamlit.
+
+The primary result is that lightweight methods can achieve high multiclass performance (up to 0.9399 macro-F1 on held-out data) while preserving transparency and straightforward deployment. For users, this supports educational understanding of how model architecture, evaluation criteria, and selection rules affect deployment decisions.
+
+At the societal level, the work illustrates both promise and limits of decision-support systems. Such tools can improve consistency and reduce cognitive burden, but they must include safeguards, calibration checks, and clear disclaimers to avoid automation bias.
+
+Future work includes adding calibration and reliability analysis, subgroup fairness evaluation, expanded error analysis for minority classes, and external validation on non-synthetic emergency datasets when access and governance requirements are satisfied.
+
+\section{Team Member Contribution}
+\subsection{Technical Components}
+\textbf{Shrey Verma:} Data processing pipeline, feature engineering, exploratory data analysis notebook, MLP implementation, Streamlit integration, and deployment artifact preparation.
+
+\textbf{Divya Bhanushali:} Softmax implementation, random forest integration and benchmarking workflow, model evaluation and metrics reporting, and reproducibility documentation.
+
+\textbf{Eliya Omar Taleb:} [TODO: Add technical contributions.]
+
+\textbf{Shared technical work:} Experimental design, hyperparameter tuning, debugging, model-selection policy, and final quality checks of the end-to-end pipeline.
+
+\subsection{Writing Components}
+All team members contributed to writing and editing the report sections. Primary drafting was split by section ownership (pipeline/method implementation versus evaluation/deployment), followed by joint revisions for consistency, technical correctness, and rubric alignment.
+
+\section{Code, Documentation, and Deployment}
+Project deliverables required by the rubric are included in the repository:
+\begin{itemize}
+\item Jupyter experiment notebook: \texttt{notebooks/offline\_eda.ipynb}
+\item Streamlit application: \texttt{streamlit\_app.py}
+\item Dataset: \texttt{synthetic\_medical\_triage.csv}
+\item README and run instructions: \texttt{README.md}
+\item Training/evaluation scripts and source modules: \texttt{scripts/}, \texttt{src/}
+\end{itemize}
+
+\textbf{Repository URL:} \texttt{[TODO: Add GitHub Classroom URL]}\\
+\textbf{Deployed app URL:} \texttt{[TODO: Add deployed Streamlit URL]}
+
+\bibliographystyle{ieee_fullname}
+\bibliography{references}
+
+
