@@ -136,16 +136,18 @@ Future work includes adding calibration and reliability analysis, subgroup fairn
 
 \section{Team Member Contribution}
 \subsection{Technical Components}
-\textbf{Shrey Verma:} Data processing pipeline, feature engineering, exploratory data analysis notebook, MLP implementation, Streamlit integration, and deployment artifact preparation.
+Workload was partitioned so each member owned a comparable slice of the implementation stack.
 
-\textbf{Divya Bhanushali:} Softmax implementation, random forest integration and benchmarking workflow, model evaluation and metrics reporting, and reproducibility documentation.
+\textbf{Shrey Verma:} Dataset ingestion and preprocessing (\texttt{src/data.py}), engineered features and scaling, the offline exploratory notebook (\texttt{notebooks/offline\_eda.ipynb}), and Streamlit front-end layout, input handling, and connection to backend inference.
 
-\textbf{Eliya Omar Taleb:} [TODO: Add technical contributions.]
+\textbf{Divya Bhanushali:} Softmax regression (\texttt{src/softmax\_regression.py}), two-layer MLP (\texttt{src/mlp\_numpy.py}), gradient-based training and validation tuning for those models, and README-aligned reproducibility notes for running training and the app.
 
-\textbf{Shared technical work:} Experimental design, hyperparameter tuning, debugging, model-selection policy, and final quality checks of the end-to-end pipeline.
+\textbf{Eliya Omar Taleb:} Random forest and CART logic (\texttt{src/random\_forest\_numpy.py}), consolidated offline training and model comparison (\texttt{scripts/train\_models.py}), classification metrics (\texttt{src/metrics.py}), and inference/artifact loading (\texttt{src/inference.py}).
+
+\textbf{Shared technical work:} Experimental design, cross-model debugging, model-selection policy against validation macro-F1, end-to-end integration testing, and final checks before submission.
 
 \subsection{Writing Components}
-All team members contributed to writing and editing the report sections. Primary drafting was split by section ownership (pipeline/method implementation versus evaluation/deployment), followed by joint revisions for consistency, technical correctness, and rubric alignment.
+Each member drafted roughly one-third of the narrative: \textbf{Shrey Verma} led Introduction and Background; \textbf{Divya Bhanushali} led the End-to-End ML Pipeline section (data through results and deployment); \textbf{Eliya Omar Taleb} led Conclusion, Team Member Contribution, and Code/Documentation/Deployment. All three edited the full document for consistency, citations, and rubric alignment.
 
 \section{Code, Documentation, and Deployment}
 Project deliverables required by the rubric are included in the repository:
@@ -157,8 +159,8 @@ Project deliverables required by the rubric are included in the repository:
 \item Training/evaluation scripts and source modules: \texttt{scripts/}, \texttt{src/}
 \end{itemize}
 
-\textbf{Repository URL:} \texttt{[TODO: Add GitHub Classroom URL]}\\
-\textbf{Deployed app URL:} \texttt{[TODO: Add deployed Streamlit URL]}
+\textbf{Repository URL (code and documentation):} \url{\GitHubRepoURL}\\
+\textbf{Deployed Streamlit app URL:} \ifdefempty{\StreamlitAppURL}{\textit{(Deploy \texttt{streamlit\_app.py} on Streamlit Community Cloud and set \texttt{\textbackslash StreamlitAppURL} in \texttt{urls.tex} to the public \texttt{.streamlit.app} link.)}}{\url{\StreamlitAppURL}}
 
 \bibliographystyle{ieee_fullname}
 \bibliography{references}

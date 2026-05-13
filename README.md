@@ -35,6 +35,13 @@ python scripts/train_models.py
 streamlit run streamlit_app.py
 ```
 
+## Report submission: public URLs
+
+Graders expect a **GitHub (or GitHub Classroom) repository URL** and a **hosted Streamlit** link in the PDF.
+
+- **Source repository:** This repo’s default remote is [https://github.com/Shrey-Verma/medical-triage](https://github.com/Shrey-Verma/medical-triage). If your course fork uses a different URL (e.g. GitHub Classroom), use that HTTPS link instead.
+- **LaTeX:** Edit `PAML FINAL PROJECT TEMPLATE/urls.tex`: set `\GitHubRepoURL` if needed, deploy the app on [Streamlit Community Cloud](https://share.streamlit.io/) with main file `streamlit_app.py`, then set `\StreamlitAppURL` to your app’s `https://….streamlit.app` link and recompile `main.tex`.
+
 ## Reproducibility
 
 Training uses `numpy.random.Generator(42)` for shuffling and weight init. Splits are **stratified** by class (64% train / 16% validation / 20% test). **Three** models are trained (softmax, MLP, random forest). The default deploy target is whichever has **highest validation macro-F1**; Streamlit can run any of the three. The tree model is **Random Forest** (bagging + CART); it is **not** an XGBoost reimplementation (XGBoost is gradient-boosted trees with a different objective and optimization).
